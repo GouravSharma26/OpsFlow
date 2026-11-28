@@ -51,6 +51,17 @@ describe('App authentication and service request navigation', () => {
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
+          openCount: 1,
+          waitingForMeCount: 0,
+          resolvedLast30DaysCount: 0,
+          windowDays: 30,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
           items: [
             {
               id: 'req-1',

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { ApprovalsPage } from '../features/approvals/ApprovalsPage'
+import { AuditLogPage } from '../features/audit/AuditLogPage'
 import { useAuth } from '../features/auth/AuthContext'
 import type { UserRole } from '../features/auth/types'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { NotificationsPage } from '../features/notifications/NotificationsPage'
 import { RequestsPage } from '../features/requests/RequestsPage'
 import { WorkQueuePage } from '../features/requests/WorkQueuePage'
@@ -85,7 +87,9 @@ export function AppShell() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-8">
-        {currentItem.id === 'my-requests' ? (
+        {currentItem.id === 'overview' ? (
+          <DashboardPage />
+        ) : currentItem.id === 'my-requests' ? (
           <RequestsPage />
         ) : currentItem.id === 'work-queue' ? (
           <WorkQueuePage />
@@ -93,6 +97,8 @@ export function AppShell() {
           <ApprovalsPage />
         ) : currentItem.id === 'notifications' ? (
           <NotificationsPage />
+        ) : currentItem.id === 'audit' ? (
+          <AuditLogPage />
         ) : (
           <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
             <h2 className="text-lg font-semibold text-slate-900">{currentItem.label}</h2>
