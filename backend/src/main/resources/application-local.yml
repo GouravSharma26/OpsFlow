@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/opsflow}
+    username: ${SPRING_DATASOURCE_USERNAME:opsflow_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:replace_local_password}
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed/local
+
+app:
+  auth:
+    signing-secret: ${AUTH_SIGNING_SECRET:local-dev-only-signing-secret-change-in-production-2026}
+    cookie-secure: false
+
+logging:
+  level:
+    com.opsflow: INFO
