@@ -197,6 +197,25 @@ public class ServiceRequest {
         this.updatedAt = now;
     }
 
+    public void attachWorkflow(UUID workflowDefinitionId, int workflowVersion) {
+        this.workflowDefinitionId = workflowDefinitionId;
+        this.workflowVersion = workflowVersion;
+    }
+
+    public void markApprovedFromWorkflow(Instant now) {
+        requireStatus(Set.of(RequestStatus.PENDING_APPROVAL),
+                "Request must be PENDING_APPROVAL to complete approval.");
+        this.status = RequestStatus.APPROVED;
+        this.updatedAt = now;
+    }
+
+    public void markRejectedFromWorkflow(Instant now) {
+        requireStatus(Set.of(RequestStatus.PENDING_APPROVAL),
+                "Request must be PENDING_APPROVAL to be rejected.");
+        this.status = RequestStatus.REJECTED;
+        this.updatedAt = now;
+    }
+
     public void assign(UUID assigneeId, Instant now) {
         if (this.status == RequestStatus.DRAFT
                 || this.status == RequestStatus.CLOSED

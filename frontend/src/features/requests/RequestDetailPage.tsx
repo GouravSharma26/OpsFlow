@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '../../lib/api'
+import { fetchRequestApprovals } from '../approvals/api'
 import { useAuth } from '../auth/AuthContext'
 import {
   addRequestComment,
@@ -34,6 +35,12 @@ export function RequestDetailPage({ requestId, onBack }: RequestDetailPageProps)
   const commentsQuery = useQuery({
     queryKey: ['request-comments', requestId],
     queryFn: () => fetchRequestComments(accessToken!, requestId),
+    enabled: Boolean(accessToken),
+  })
+
+  const approvalsQuery = useQuery({
+    queryKey: ['request-approvals', requestId],
+    queryFn: () => fetchRequestApprovals(accessToken!, requestId),
     enabled: Boolean(accessToken),
   })
 
@@ -220,6 +227,30 @@ export function RequestDetailPage({ requestId, onBack }: RequestDetailPageProps)
           )}
         </div>
       </section>
+
+      {approvalsQuery.data && approvalsQuery.data.length > 0 && (
+        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+          <h3 className="text-base font-semibold text-slate-900">Approval Chain</h3>
+          <ol className="mt-4 space-y-2">
+            {approvalsQuery.data.map((step) => (
+              <li
+                key={step.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+              >
+                <div>
+                  <span className="font-medium text-slate-900">Stage {step.stageOrder}</span>
+                  {step.decisionComment && (
+                    <span className="ml-2 text-slate-600">— {step.decisionComment}</span>
+                  )}
+                </div>
+                <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-800">
+                  {step.status}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
         <h3 className="text-base font-semibold text-slate-900">Comments</h3>

@@ -1,5 +1,6 @@
 package com.opsflow.common.security;
 
+import com.opsflow.approvals.infrastructure.RequestApprovalRepository;
 import com.opsflow.identity.domain.UserRole;
 import com.opsflow.requests.domain.RequestStatus;
 import com.opsflow.requests.domain.ServiceRequest;
@@ -13,6 +14,12 @@ import java.util.UUID;
 @Component("accessPolicy")
 public class AccessPolicy {
 
+    private final RequestApprovalRepository approvalRepository;
+
+    public AccessPolicy(RequestApprovalRepository approvalRepository) {
+        this.approvalRepository = approvalRepository;
+    }
+
     public boolean canViewRequest(UserPrincipal actor, ServiceRequest request) {
         if (actor == null || request == null) {
             return false;
@@ -23,6 +30,9 @@ public class AccessPolicy {
         boolean isOwner = actor.id().equals(request.getRequesterId());
         if (request.getStatus() == RequestStatus.DRAFT) {
             return isOwner;
+        }
+        if (approvalRepository.existsByRequestIdAndApproverId(request.getId(), actor.id())) {
+            return true;
         }
         return switch (actor.role()) {
             case REQUESTER -> isOwner;

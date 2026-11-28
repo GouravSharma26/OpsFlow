@@ -1,10 +1,12 @@
 package com.opsflow.common.security;
 
+import com.opsflow.approvals.infrastructure.RequestApprovalRepository;
 import com.opsflow.identity.domain.UserRole;
 import com.opsflow.requests.domain.RequestPriority;
 import com.opsflow.requests.domain.RequestStatus;
 import com.opsflow.requests.domain.ServiceRequest;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
@@ -14,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class AccessPolicyTest {
 
-    private final AccessPolicy policy = new AccessPolicy();
+    private final AccessPolicy policy = new AccessPolicy(Mockito.mock(RequestApprovalRepository.class));
 
     @Test
     void draftIsVisibleOnlyToOwnerOrAdmin() {

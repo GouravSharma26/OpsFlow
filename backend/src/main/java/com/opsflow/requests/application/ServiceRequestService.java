@@ -1,5 +1,6 @@
 package com.opsflow.requests.application;
 
+import com.opsflow.approvals.application.ApprovalWorkflowService;
 import com.opsflow.audit.domain.AuditEvent;
 import com.opsflow.audit.infrastructure.AuditEventRepository;
 import com.opsflow.common.api.ApiException;
@@ -60,6 +61,7 @@ public class ServiceRequestService {
     private final DepartmentRepository departmentRepository;
     private final UserRepository userRepository;
     private final AuditEventRepository auditEventRepository;
+    private final ApprovalWorkflowService approvalWorkflowService;
     private final RequestKeyGenerator requestKeyGenerator;
     private final AccessPolicy accessPolicy;
     private final Clock clock;
@@ -71,6 +73,7 @@ public class ServiceRequestService {
             DepartmentRepository departmentRepository,
             UserRepository userRepository,
             AuditEventRepository auditEventRepository,
+            ApprovalWorkflowService approvalWorkflowService,
             RequestKeyGenerator requestKeyGenerator,
             AccessPolicy accessPolicy,
             Clock clock
@@ -81,6 +84,7 @@ public class ServiceRequestService {
         this.departmentRepository = departmentRepository;
         this.userRepository = userRepository;
         this.auditEventRepository = auditEventRepository;
+        this.approvalWorkflowService = approvalWorkflowService;
         this.requestKeyGenerator = requestKeyGenerator;
         this.accessPolicy = accessPolicy;
         this.clock = clock;
@@ -113,11 +117,11 @@ public class ServiceRequestService {
                 now
         );
 
-        if (payload.submit()) {
-            entity.submit(category.isRequiresApproval(), now);
-        }
-
         ServiceRequest saved = requestRepository.saveAndFlush(entity);
+        if (payload.submit()) {
+            approvalWorkflowService.initializeOnSubmit(saved, category, now);
+            saved = requestRepository.saveAndFlush(saved);
+        }
         recordAudit(actor.id(), "REQUEST_CREATED", saved.getId(),
                 "Created service request " + saved.getRequestKey(),
                 Map.of("status", saved.getStatus().name(), "priority", saved.getPriority().name()),
@@ -227,7 +231,7 @@ public class ServiceRequestService {
         RequestCategory category = requireActiveCategory(request.getCategoryId());
 
         Instant now = clock.instant();
-        request.submit(category.isRequiresApproval(), now);
+        approvalWorkflowService.initializeOnSubmit(request, category, now);
         ServiceRequest saved = requestRepository.saveAndFlush(request);
 
         recordAudit(actor.id(), "REQUEST_SUBMITTED", saved.getId(),
