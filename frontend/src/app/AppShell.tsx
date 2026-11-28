@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ApprovalsPage } from '../features/approvals/ApprovalsPage'
 import { useAuth } from '../features/auth/AuthContext'
 import type { UserRole } from '../features/auth/types'
+import { NotificationsPage } from '../features/notifications/NotificationsPage'
 import { RequestsPage } from '../features/requests/RequestsPage'
 import { WorkQueuePage } from '../features/requests/WorkQueuePage'
 
@@ -16,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'my-requests', label: 'My Requests', roles: ['REQUESTER', 'AGENT', 'MANAGER', 'ADMIN'] },
   { id: 'work-queue', label: 'Work Queue', roles: ['AGENT', 'MANAGER', 'ADMIN'] },
   { id: 'approvals', label: 'Approvals', roles: ['MANAGER', 'ADMIN'] },
+  { id: 'notifications', label: 'Notifications', roles: ['REQUESTER', 'AGENT', 'MANAGER', 'ADMIN'] },
   { id: 'audit', label: 'Audit Log', roles: ['ADMIN'] },
   { id: 'admin', label: 'Administration', roles: ['ADMIN'] },
 ]
@@ -89,6 +91,8 @@ export function AppShell() {
           <WorkQueuePage />
         ) : currentItem.id === 'approvals' ? (
           <ApprovalsPage />
+        ) : currentItem.id === 'notifications' ? (
+          <NotificationsPage />
         ) : (
           <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
             <h2 className="text-lg font-semibold text-slate-900">{currentItem.label}</h2>

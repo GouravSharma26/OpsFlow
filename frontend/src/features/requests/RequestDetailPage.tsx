@@ -156,6 +156,12 @@ export function RequestDetailPage({ requestId, onBack }: RequestDetailPageProps)
 
         <p className="mt-4 whitespace-pre-wrap text-sm text-slate-700">{req.description}</p>
 
+        {req.slaDueAt && (
+          <p className="mt-3 text-xs text-slate-500">
+            SLA Due: <span className="font-medium text-slate-700">{new Date(req.slaDueAt).toLocaleString()}</span>
+          </p>
+        )}
+
         {req.resolutionSummary && (
           <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-900">

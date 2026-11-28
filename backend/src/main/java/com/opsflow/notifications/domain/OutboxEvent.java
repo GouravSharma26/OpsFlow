@@ -128,4 +128,26 @@ public class OutboxEvent {
     public String getLastErrorCode() {
         return lastErrorCode;
     }
+
+    public void markProcessing() {
+        this.status = OutboxStatus.PROCESSING;
+    }
+
+    public void markDelivered(Instant now) {
+        this.status = OutboxStatus.DELIVERED;
+        this.processedAt = now;
+        this.lastErrorCode = null;
+    }
+
+    public void recordFailure(String errorCode, Instant nextAvailableAt, Instant now, int maxAttempts) {
+        this.attemptCount += 1;
+        this.lastErrorCode = errorCode;
+        if (this.attemptCount >= maxAttempts) {
+            this.status = OutboxStatus.FAILED;
+            this.processedAt = now;
+        } else {
+            this.status = OutboxStatus.PENDING;
+            this.availableAt = nextAvailableAt;
+        }
+    }
 }

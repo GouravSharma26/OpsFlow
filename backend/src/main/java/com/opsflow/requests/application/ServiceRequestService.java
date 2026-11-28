@@ -30,6 +30,7 @@ import com.opsflow.requests.domain.TransitionAction;
 import com.opsflow.requests.infrastructure.RequestCommentRepository;
 import com.opsflow.requests.infrastructure.ServiceRequestRepository;
 import com.opsflow.requests.infrastructure.ServiceRequestSpecifications;
+import com.opsflow.sla.application.SlaService;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -62,6 +63,7 @@ public class ServiceRequestService {
     private final UserRepository userRepository;
     private final AuditEventRepository auditEventRepository;
     private final ApprovalWorkflowService approvalWorkflowService;
+    private final SlaService slaService;
     private final RequestKeyGenerator requestKeyGenerator;
     private final AccessPolicy accessPolicy;
     private final Clock clock;
@@ -74,6 +76,7 @@ public class ServiceRequestService {
             UserRepository userRepository,
             AuditEventRepository auditEventRepository,
             ApprovalWorkflowService approvalWorkflowService,
+            SlaService slaService,
             RequestKeyGenerator requestKeyGenerator,
             AccessPolicy accessPolicy,
             Clock clock
@@ -85,6 +88,7 @@ public class ServiceRequestService {
         this.userRepository = userRepository;
         this.auditEventRepository = auditEventRepository;
         this.approvalWorkflowService = approvalWorkflowService;
+        this.slaService = slaService;
         this.requestKeyGenerator = requestKeyGenerator;
         this.accessPolicy = accessPolicy;
         this.clock = clock;
@@ -120,6 +124,7 @@ public class ServiceRequestService {
         ServiceRequest saved = requestRepository.saveAndFlush(entity);
         if (payload.submit()) {
             approvalWorkflowService.initializeOnSubmit(saved, category, now);
+            slaService.assignDeadlineOnSubmit(saved, now);
             saved = requestRepository.saveAndFlush(saved);
         }
         recordAudit(actor.id(), "REQUEST_CREATED", saved.getId(),
@@ -232,6 +237,7 @@ public class ServiceRequestService {
 
         Instant now = clock.instant();
         approvalWorkflowService.initializeOnSubmit(request, category, now);
+        slaService.assignDeadlineOnSubmit(request, now);
         ServiceRequest saved = requestRepository.saveAndFlush(request);
 
         recordAudit(actor.id(), "REQUEST_SUBMITTED", saved.getId(),

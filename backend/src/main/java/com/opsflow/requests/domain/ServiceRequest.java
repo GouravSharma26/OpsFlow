@@ -60,6 +60,9 @@ public class ServiceRequest {
     @Column(name = "sla_due_at")
     private Instant slaDueAt;
 
+    @Column(name = "sla_escalated_at")
+    private Instant slaEscalatedAt;
+
     @Column(name = "resolved_at")
     private Instant resolvedAt;
 
@@ -158,6 +161,10 @@ public class ServiceRequest {
         return slaDueAt;
     }
 
+    public Instant getSlaEscalatedAt() {
+        return slaEscalatedAt;
+    }
+
     public Instant getResolvedAt() {
         return resolvedAt;
     }
@@ -200,6 +207,17 @@ public class ServiceRequest {
     public void attachWorkflow(UUID workflowDefinitionId, int workflowVersion) {
         this.workflowDefinitionId = workflowDefinitionId;
         this.workflowVersion = workflowVersion;
+    }
+
+    public void assignSlaDueAt(Instant slaDueAt) {
+        this.slaDueAt = slaDueAt;
+    }
+
+    public void markSlaEscalated(Instant escalatedAt) {
+        if (this.slaEscalatedAt == null) {
+            this.slaEscalatedAt = escalatedAt;
+            this.updatedAt = escalatedAt;
+        }
     }
 
     public void markApprovedFromWorkflow(Instant now) {
