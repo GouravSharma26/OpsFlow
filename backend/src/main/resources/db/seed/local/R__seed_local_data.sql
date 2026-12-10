@@ -11,10 +11,10 @@ ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO users (id, email, password_hash, display_name, role, department_id, active, created_at, updated_at)
 VALUES
-    ('20000000-0000-0000-0000-000000000001', 'requester@opsflow.local', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5L0w1L0w1L0w1L0w1L0w1L0w1L0w2', 'Avery Requester', 'REQUESTER', '10000000-0000-0000-0000-000000000001', TRUE, NOW(), NOW()),
-    ('20000000-0000-0000-0000-000000000002', 'agent@opsflow.local', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5L0w1L0w1L0w1L0w1L0w1L0w1L0w2', 'Jordan Agent', 'AGENT', '10000000-0000-0000-0000-000000000001', TRUE, NOW(), NOW()),
-    ('20000000-0000-0000-0000-000000000003', 'manager@opsflow.local', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5L0w1L0w1L0w1L0w1L0w1L0w1L0w2', 'Morgan Manager', 'MANAGER', '10000000-0000-0000-0000-000000000001', TRUE, NOW(), NOW()),
-    ('20000000-0000-0000-0000-000000000004', 'admin@opsflow.local', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5L0w1L0w1L0w1L0w1L0w1L0w1L0w2', 'Casey Admin', 'ADMIN', NULL, TRUE, NOW(), NOW())
+    ('20000000-0000-0000-0000-000000000001', 'requester@opsflow.local', '$2a$10$rnI7Lkam5uv4z9KDfjQRCuAY4i0Hs8Q7wWF1RDoxeDxtGCYShGMxe', 'Avery Requester', 'REQUESTER', '10000000-0000-0000-0000-000000000001', TRUE, NOW(), NOW()),
+    ('20000000-0000-0000-0000-000000000002', 'agent@opsflow.local', '$2a$10$rnI7Lkam5uv4z9KDfjQRCuAY4i0Hs8Q7wWF1RDoxeDxtGCYShGMxe', 'Jordan Agent', 'AGENT', '10000000-0000-0000-0000-000000000001', TRUE, NOW(), NOW()),
+    ('20000000-0000-0000-0000-000000000003', 'manager@opsflow.local', '$2a$10$rnI7Lkam5uv4z9KDfjQRCuAY4i0Hs8Q7wWF1RDoxeDxtGCYShGMxe', 'Morgan Manager', 'MANAGER', '10000000-0000-0000-0000-000000000001', TRUE, NOW(), NOW()),
+    ('20000000-0000-0000-0000-000000000004', 'admin@opsflow.local', '$2a$10$rnI7Lkam5uv4z9KDfjQRCuAY4i0Hs8Q7wWF1RDoxeDxtGCYShGMxe', 'Casey Admin', 'ADMIN', NULL, TRUE, NOW(), NOW())
 ON CONFLICT (email) DO NOTHING;
 
 UPDATE departments
