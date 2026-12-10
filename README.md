@@ -71,19 +71,24 @@ opsflow/
 
 ## Local development target
 
-The implementation should eventually support:
+The repository supports both local dev servers and a full-stack Docker Compose profile:
 
 ```bash
-# Start infrastructure
- docker compose up -d postgres
+# 1. Start PostgreSQL
+docker compose up -d postgres
 
-# Backend (from backend/)
- ./mvnw spring-boot:run
+# 2. Backend (from backend/, local profile)
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 
-# Frontend (from frontend/)
- npm install
- npm run dev
+# 3. Frontend (from frontend/)
+npm install
+npm run dev
+
+# Or run the full stack in Docker (PostgreSQL + Backend + Nginx Frontend on :8088):
+docker compose --profile fullstack up --build -d
 ```
+
+See [docs/DEPLOYMENT_AND_RUNBOOK.md](docs/DEPLOYMENT_AND_RUNBOOK.md) for production configuration, Flyway migration, and rollback procedures.
 
 The agent must create the actual wrapper files, scripts and environment configuration as part of the relevant implementation phase. Never commit secrets. Use `.env.example` with safe placeholders.
 

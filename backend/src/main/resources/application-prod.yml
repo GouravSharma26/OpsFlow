@@ -1,0 +1,12 @@
+spring:
+  flyway:
+    locations: classpath:db/migration
+
+app:
+  auth:
+    cookie-secure: true
+    cookie-same-site: Lax
+
+logging:
+  level:
+    com.opsflow: INFO

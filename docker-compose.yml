@@ -17,5 +17,37 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    profiles: ["fullstack"]
+    build:
+      context: ./backend
+    container_name: opsflow-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-opsflow}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-opsflow_app}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-replace_local_password}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8088}
+      AUTH_SIGNING_SECRET: ${AUTH_SIGNING_SECRET:-local-dev-only-signing-secret-change-in-production-2026}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    profiles: ["fullstack"]
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: opsflow-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8088:80"
+
 volumes:
   opsflow_pgdata:
