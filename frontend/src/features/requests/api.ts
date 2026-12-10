@@ -98,6 +98,18 @@ export function transitionServiceRequest(
   })
 }
 
+export function assignServiceRequest(
+  accessToken: string,
+  id: string,
+  payload: { assigneeId: string; expectedVersion: number },
+): Promise<ServiceRequestDto> {
+  return apiRequest<ServiceRequestDto>(`/requests/${id}/assign`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(payload),
+  })
+}
+
 export function fetchRequestComments(
   accessToken: string,
   id: string,

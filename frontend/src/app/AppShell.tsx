@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AdminPage } from '../features/admin/AdminPage'
 import { ApprovalsPage } from '../features/approvals/ApprovalsPage'
 import { AuditLogPage } from '../features/audit/AuditLogPage'
 import { useAuth } from '../features/auth/AuthContext'
@@ -87,27 +88,31 @@ export function AppShell() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-8">
-        {currentItem.id === 'overview' ? (
-          <DashboardPage />
-        ) : currentItem.id === 'my-requests' ? (
-          <RequestsPage />
-        ) : currentItem.id === 'work-queue' ? (
-          <WorkQueuePage />
-        ) : currentItem.id === 'approvals' ? (
-          <ApprovalsPage />
-        ) : currentItem.id === 'notifications' ? (
-          <NotificationsPage />
-        ) : currentItem.id === 'audit' ? (
-          <AuditLogPage />
-        ) : (
-          <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
-            <h2 className="text-lg font-semibold text-slate-900">{currentItem.label}</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Signed in as <span className="font-medium text-slate-900">{user.email}</span> ({user.role}).
-              Feature modules for this section will be enabled in upcoming phases.
-            </p>
-          </section>
-        )}
+          {
+            currentItem.id === 'overview' ? (
+              <DashboardPage />
+            ) : currentItem.id === 'my-requests' ? (
+              <RequestsPage />
+            ) : currentItem.id === 'work-queue' ? (
+              <WorkQueuePage />
+            ) : currentItem.id === 'approvals' ? (
+              <ApprovalsPage />
+            ) : currentItem.id === 'notifications' ? (
+              <NotificationsPage />
+            ) : currentItem.id === 'audit' ? (
+              <AuditLogPage />
+            ) : currentItem.id === 'admin' ? (
+              <AdminPage />
+            ) : (
+              <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+                <h2 className="text-lg font-semibold text-slate-900">{currentItem.label}</h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Signed in as <span className="font-medium text-slate-900">{user.email}</span> ({user.role}).
+                  Feature modules for this section will be enabled in upcoming phases.
+                </p>
+              </section>
+            )
+          }
       </main>
     </div>
   )

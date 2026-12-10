@@ -12,4 +12,6 @@ public interface RequestCategoryRepository extends JpaRepository<RequestCategory
     Optional<RequestCategory> findByCode(String code);
 
     List<RequestCategory> findAllByActiveTrueOrderByNameAsc();
+
+    List<RequestCategory> findAllByOrderByNameAsc();
 }

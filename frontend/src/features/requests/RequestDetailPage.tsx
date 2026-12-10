@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '../../lib/api'
+import { fetchUsers } from '../admin/api'
 import { fetchRequestApprovals } from '../approvals/api'
 import { useAuth } from '../auth/AuthContext'
 import {
   addRequestComment,
+  assignServiceRequest,
   fetchRequestById,
   fetchRequestComments,
   submitDraftRequest,
@@ -24,6 +26,7 @@ export function RequestDetailPage({ requestId, onBack }: RequestDetailPageProps)
   const [commentBody, setCommentBody] = useState('')
   const [commentVisibility, setCommentVisibility] = useState<CommentVisibility>('REQUESTER_VISIBLE')
   const [resolutionSummary, setResolutionSummary] = useState('')
+  const [assigneeId, setAssigneeId] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
 
   const requestQuery = useQuery({
@@ -42,6 +45,13 @@ export function RequestDetailPage({ requestId, onBack }: RequestDetailPageProps)
     queryKey: ['request-approvals', requestId],
     queryFn: () => fetchRequestApprovals(accessToken!, requestId),
     enabled: Boolean(accessToken),
+  })
+
+  const canAssignRole = user?.role === 'MANAGER' || user?.role === 'ADMIN'
+  const agentsQuery = useQuery({
+    queryKey: ['assignable-agents'],
+    queryFn: () => fetchUsers(accessToken!, { role: 'AGENT', size: 50 }),
+    enabled: Boolean(accessToken) && canAssignRole,
   })
 
   const refreshDetail = () => {
@@ -88,6 +98,17 @@ export function RequestDetailPage({ requestId, onBack }: RequestDetailPageProps)
     },
     onError: (err) =>
       setActionError(err instanceof ApiClientError ? err.message : 'Comment failed.'),
+  })
+
+  const assignMutation = useMutation({
+    mutationFn: (version: number) =>
+      assignServiceRequest(accessToken!, requestId, { assigneeId, expectedVersion: version }),
+    onSuccess: () => {
+      setActionError(null)
+      refreshDetail()
+    },
+    onError: (err) =>
+      setActionError(err instanceof ApiClientError ? err.message : 'Assignment failed.'),
   })
 
   if (requestQuery.isLoading) {
@@ -231,6 +252,32 @@ export function RequestDetailPage({ requestId, onBack }: RequestDetailPageProps)
               Close Request
             </button>
           )}
+          {canAssignRole &&
+            !['DRAFT', 'CLOSED', 'REJECTED', 'CANCELLED'].includes(req.status) && (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Assign agent"
+                  value={assigneeId}
+                  onChange={(e) => setAssigneeId(e.target.value)}
+                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                >
+                  <option value="">Select agent...</option>
+                  {agentsQuery.data?.items.map((agent) => (
+                    <option key={agent.id} value={agent.id}>
+                      {agent.displayName}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!assigneeId || assignMutation.isPending}
+                  onClick={() => assignMutation.mutate(req.version)}
+                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Assign
+                </button>
+              </div>
+            )}
         </div>
       </section>
 

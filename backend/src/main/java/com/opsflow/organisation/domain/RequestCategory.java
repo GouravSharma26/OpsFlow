@@ -90,4 +90,12 @@ public class RequestCategory {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+
+    public void update(String name, String description, boolean active, boolean requiresApproval, Instant now) {
+        this.name = name;
+        this.description = description;
+        this.active = active;
+        this.requiresApproval = requiresApproval;
+        this.updatedAt = now;
+    }
 }

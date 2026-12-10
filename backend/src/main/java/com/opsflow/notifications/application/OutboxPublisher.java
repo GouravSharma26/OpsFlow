@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
@@ -27,19 +29,22 @@ public class OutboxPublisher {
     private final NotificationService notificationService;
     private final EmailSender emailSender;
     private final TransactionTemplate transactionTemplate;
+    private final TransactionTemplate requiresNewTemplate;
     private final Clock clock;
 
     public OutboxPublisher(
             OutboxEventRepository outboxEventRepository,
             NotificationService notificationService,
             EmailSender emailSender,
-            TransactionTemplate transactionTemplate,
+            PlatformTransactionManager transactionManager,
             Clock clock
     ) {
         this.outboxEventRepository = outboxEventRepository;
         this.notificationService = notificationService;
         this.emailSender = emailSender;
-        this.transactionTemplate = transactionTemplate;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.requiresNewTemplate = new TransactionTemplate(transactionManager);
+        this.requiresNewTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.clock = clock;
     }
 
@@ -70,7 +75,7 @@ public class OutboxPublisher {
         outboxEventRepository.saveAndFlush(event);
 
         try {
-            deliverEvent(event, now);
+            requiresNewTemplate.executeWithoutResult(status -> deliverEvent(event, now));
             event.markDelivered(now);
             outboxEventRepository.saveAndFlush(event);
             return true;

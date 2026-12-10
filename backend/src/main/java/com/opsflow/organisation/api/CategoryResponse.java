@@ -9,6 +9,7 @@ public record CategoryResponse(
         String code,
         String name,
         String description,
+        boolean active,
         boolean requiresApproval
 ) {
     public static CategoryResponse from(RequestCategory category) {
@@ -17,6 +18,7 @@ public record CategoryResponse(
                 category.getCode(),
                 category.getName(),
                 category.getDescription(),
+                category.isActive(),
                 category.isRequiresApproval()
         );
     }

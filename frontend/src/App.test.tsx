@@ -114,4 +114,66 @@ describe('App authentication and service request navigation', () => {
     })
     expect(screen.getByText('Laptop replacement')).toBeInTheDocument()
   })
+
+  it('shows Administration tab for ADMIN and renders Platform Administration', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          accessToken: 'admin-jwt',
+          expiresInSeconds: 900,
+          user: {
+            id: '20000000-0000-0000-0000-000000000004',
+            email: 'admin@opsflow.local',
+            displayName: 'Casey Admin',
+            role: 'ADMIN',
+            departmentId: null,
+            permissions: ['users:manage'],
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          items: [],
+          page: 0,
+          size: 20,
+          totalItems: 0,
+          totalPages: 0,
+          totalRequestsLast30Days: 0,
+          openRequestsCount: 0,
+          statusBreakdown: {},
+          priorityBreakdown: {},
+          averageResolutionMinutes: null,
+          slaCompliancePercent: null,
+          slaComplianceDenominator: 0,
+          slaComplianceDefinition: '30d',
+          windowDays: 30,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+
+    renderApp()
+
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'admin@opsflow.local' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'OpsFlowLocal!2026' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Administration' })).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Administration' }))
+
+    await waitFor(() => {
+      expect(screen.getByText('Platform Administration')).toBeInTheDocument()
+    })
+  })
 })

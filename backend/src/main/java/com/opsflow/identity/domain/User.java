@@ -103,4 +103,12 @@ public class User {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+
+    public void updateProfile(String displayName, UserRole role, UUID departmentId, boolean active, Instant now) {
+        this.displayName = displayName;
+        this.role = role;
+        this.departmentId = departmentId;
+        this.active = active;
+        this.updatedAt = now;
+    }
 }
